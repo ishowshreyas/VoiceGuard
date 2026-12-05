@@ -60,7 +60,7 @@ All 300 benchmark requests returned HTTP 201 across the three runs.
 
 These measurements are preliminary, based on a local Windows environment and SQLite. Each configuration was tested once. They do not establish production capacity for 100,000 daily calls. The increasing latency under concurrency indicates that further profiling and database evaluation are necessary.
 
-### 6. End-to-End Demonstration
+## 6. End-to-End Demonstration
 
 A sample call was submitted through the REST API.
 
