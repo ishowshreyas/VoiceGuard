@@ -60,12 +60,17 @@ VoiceGuard/
 ├── tests/
 │   ├── test_detector.py
 │   └── test_ingestion.py
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── sample_call.json
+├── demo.ps1
 ├── benchmark.py
 ├── BENCHMARK_RESULTS.md
 ├── detector_manual_demo.py
 ├── requirements.txt
 ├── Dockerfile
+├── .gitignore
 ├── README.md
 └── SUBMISSION.md
 ```
