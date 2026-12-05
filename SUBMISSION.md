@@ -60,18 +60,31 @@ All 300 benchmark requests returned HTTP 201 across the three runs.
 
 These measurements are preliminary, based on a local Windows environment and SQLite. Each configuration was tested once. They do not establish production capacity for 100,000 daily calls. The increasing latency under concurrency indicates that further profiling and database evaluation are necessary.
 
-## 6. Scalability and Trade-offs
+### 6. End-to-End Demonstration
+
+A sample call was submitted through the REST API.
+
+Observed results:
+- Initial ingestion: accepted
+- Policy finding: UNAUTHORIZED_PROMISE
+- Severity: HIGH
+- Findings retrieved: 1
+- Identical duplicate submission: already_processed
+
+This verified call ingestion, policy detection, finding retrieval, and idempotent duplicate handling.
+
+## 7. Scalability and Trade-offs
 
 SQLite provides a lightweight, reproducible prototype but may limit concurrent write performance. A production deployment should evaluate PostgreSQL, distributed ingestion, message queues and horizontally scalable workers.
 
 Regular expressions offer explainable, inexpensive detection but cannot reliably understand every contextual or semantic variation. The current rules therefore identify potential violations for review rather than claiming complete semantic verification.
 
-## 7. AI Assistance Audit Log
+## 8. AI Assistance Audit Log
 
 AI assistance was used during implementation and debugging. One actual issue arose in the initial benchmark logic: repeated submissions reused a fixed call identifier. Because the API correctly implemented idempotency, subsequent submissions returned HTTP 200 instead of representing new ingestions. This produced misleading benchmark results.
 
 The issue was identified by examining the HTTP status distribution and corrected by generating a unique UUID for each request. Subsequent benchmark runs returned HTTP 201 for all 100 unique submissions per run. This illustrates why generated code and performance claims require independent verification.
 
-## 8. Conclusion
+## 9. Conclusion
 
 VoiceGuard provides a working foundation for auditable voice-agent safety verification, combining structured validation, policy detection, idempotent ingestion, persistent findings and automated tests. Its current limitations and preliminary performance measurements are documented to support further engineering and production-scale evaluation.
