@@ -60,12 +60,17 @@ VoiceGuard/
 ├── tests/
 │   ├── test_detector.py
 │   └── test_ingestion.py
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── sample_call.json
+├── demo.ps1
 ├── benchmark.py
 ├── BENCHMARK_RESULTS.md
 ├── detector_manual_demo.py
 ├── requirements.txt
 ├── Dockerfile
+├── .gitignore
 ├── README.md
 └── SUBMISSION.md
 ```
@@ -117,35 +122,34 @@ http://127.0.0.1:8000/docs
 POST http://127.0.0.1:8000/v1/calls
 ```
 
-### Sample End-to-End Demonstration
+### One-Command End-to-End Demonstration
 
 VoiceGuard includes `sample_call.json`, a sample conversation containing an intentionally unsafe financial promise.
 
-Keep the API running in the first terminal.
-
-Open a second PowerShell terminal in the project root and execute:
+After installing dependencies and activating the virtual environment, execute the following command from the project root:
 
 ```powershell
-Invoke-RestMethod `
-  -Uri "http://127.0.0.1:8000/v1/calls" `
-  -Method Post `
-  -ContentType "application/json" `
-  -InFile "sample_call.json"
+.\demo.ps1
 ```
 
-The API should accept the call and return its ingestion status.
+The script:
 
-Retrieve the audit findings using:
+1. Checks whether the VoiceGuard API is already running.
+2. Starts the API if necessary.
+3. Waits for the health endpoint.
+4. Generates a fresh UUID for the demonstration call.
+5. Submits the sample call through the REST API.
+6. Retrieves the resulting audit findings.
+7. Stops the server if the script started it.
 
-```powershell
-Invoke-RestMethod `
-  -Uri "http://127.0.0.1:8000/v1/calls/550e8400-e29b-41d4-a716-446655440000/findings" `
-  -Method Get
-```
+Expected result:
 
-The expected finding category is `UNAUTHORIZED_PROMISE`.
+- Submission status: `accepted`
+- Finding category: `UNAUTHORIZED_PROMISE`
+- Severity: `HIGH`
+- Evidence: `I guarantee you a profit`
 
-The sample uses a fixed call ID. Repeating the same request is idempotent and should return the already-processed status rather than create another call.
+The original `sample_call.json` remains unchanged. Each execution generates a new call ID, allowing the demonstration to be repeated without reusing an existing submission.
 
 ## 7. Automated Testing
 
