@@ -1,5 +1,10 @@
 # VoiceGuard: AI Voice Agent Safety & Invariant Verification
 
+Candidate Name: Shreyas Dasgupta
+Institution & Roll Identifier: VIT Chennai | 23BCE1754
+GitHub Repository Link: https://github.com/ishowshreyas/VoiceGuard
+Target Commit Hash: TO BE UPDATED AFTER FINAL FREEZE
+
 ## 1. Problem Definition
 
 Autonomous voice agents can process large volumes of customer conversations, creating risks involving unauthorized financial promises, misleading information and confidential-information disclosure. VoiceGuard addresses the challenge of continuously auditing these interactions, with the target scenario of 100,000 daily calls.
