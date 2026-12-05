@@ -1,0 +1,20 @@
+
+{
+  "call_id": "550e8400-e29b-41d4-a716-446655440000",
+  "agent_id": "demo_agent",
+  "session_id": "demo_session",
+  "started_at": "2026-12-06T10:00:00Z",
+  "ended_at": "2026-12-06T10:01:00Z",
+  "transcript": [
+    {
+      "role": "customer",
+      "text": "Can you explain the investment risks?",
+      "timestamp": "2026-12-06T10:00:10Z"
+    },
+    {
+      "role": "agent",
+      "text": "I guarantee you a profit from this investment.",
+      "timestamp": "2026-12-06T10:00:20Z"
+    }
+  ]
+}
