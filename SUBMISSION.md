@@ -59,15 +59,15 @@ The automated suite contains 18 tests: 14 detector tests and 4 ingestion tests. 
 
 Preliminary benchmarks used 100 unique submissions per configuration:
 
-| Workers | Throughput | Average latency |
+| Workers | Throughput | Average latency | P95 latency
 |---:|---:|---:|
-| 1 | 16.05 requests/sec | 61.76 ms |
-| 5 | 22.05 requests/sec | 222.38 ms |
-| 10 | 27.80 requests/sec | 343.08 ms |
+| 1 | 16.05 requests/sec | 61.76 ms | 104.19 ms
+| 5 | 22.05 requests/sec | 222.38 ms | 536.80 ms
+| 10 | 27.80 requests/sec | 343.08 ms | 1,448.31 ms
 
 All 300 requests returned HTTP 201.
 
-Environment: Environment: Windows, Python 3.9.7, AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx, 5.89 GB reported physical memory, and SQLite. Each configuration was tested once using 100 unique submissions. These preliminary local results do not establish production capacity for 100,000 daily calls.
+Environment: Windows, Python 3.9.7, AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx, 5.89 GB reported physical memory, and SQLite. Each configuration was tested once using 100 unique submissions. These preliminary local results do not establish production capacity for 100,000 daily calls.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
