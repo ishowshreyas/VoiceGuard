@@ -1,65 +1,63 @@
 # VoiceGuard: AI Voice Agent Safety & Invariant Verification
 
-**Candidate Name:** Shreyas Dasgupta
-
-
-**Institution & Roll Identifier:** VIT Chennai | 23BCE1754
-
-
-**GitHub Repository Link:** https://github.com/ishowshreyas/VoiceGuard
-
-
+**Candidate Name:** Shreyas Dasgupta  
+**Institution & Roll Identifier:** VIT Chennai | 23BCE1754  
+**GitHub Repository Link:** https://github.com/ishowshreyas/VoiceGuard  
 **Target Commit Hash:** TO BE UPDATED AFTER FINAL FREEZE
 
 ## 1. Problem Definition
 
-Autonomous voice agents can process large volumes of customer conversations, creating risks involving unauthorized financial promises, misleading information and confidential-information disclosure. VoiceGuard addresses the challenge of continuously auditing these interactions, with the target scenario of 100,000 daily calls.
+Autonomous voice agents process large volumes of customer conversations, creating risks involving unauthorized financial promises, misleading information and confidential-information disclosure. VoiceGuard addresses continuous auditing of these interactions, targeting the challenge scenario of 100,000 daily calls.
 
-## 2. Proposed Approach
+## 2. Solution Approach with Use Case
 
-VoiceGuard is a rule-based safety auditing framework developed using Python and FastAPI. It receives structured call records, validates their metadata and transcripts, examines agent responses against configurable policy patterns, and stores potential violations for subsequent review.
+VoiceGuard receives structured call records through a REST API, validates metadata and transcripts, evaluates agent responses against configurable policy patterns, and stores potential violations for review.
 
-Three policy categories are currently implemented:
+Three policy categories are implemented:
 
 - **Unauthorized Promise:** Detects explicit and selected implicit financial promises.
-- **Misleading Information:** Detects selected statements that incorrectly imply financial certainty or absence of risk.
+- **Misleading Information:** Detects selected statements implying financial certainty or absence of risk.
 - **Confidential Information:** Detects selected disclosures involving another customer's credentials or account information.
 
-Only agent transcript turns are evaluated, avoiding direct flagging of customer statements.
+Only agent transcript turns are evaluated. Rule-based detection was chosen for explainability and low computational overhead, with the trade-off that contextual and semantic variations may be missed.
 
-## 3. Architecture
+## 3. User Interface Design
 
-The system follows this processing pipeline:
+A separate graphical frontend is not implemented. VoiceGuard exposes REST API endpoints, with interactive API documentation available through FastAPI Swagger UI at `/docs`. This supports testing and inspection of ingestion and audit-finding retrieval.
+
+## 4. System Architecture & Technical Approach
+
+The processing pipeline is:
 
 1. FastAPI receives a call through `POST /v1/calls`.
-2. Pydantic schemas validate identifiers, timestamps and transcript structure.
-3. A canonical JSON representation is hashed using SHA-256.
-4. The database checks whether the call has already been processed.
-5. The policy engine evaluates agent responses.
-6. Call records and audit findings are persisted using SQLAlchemy and SQLite.
+2. Pydantic validates identifiers, timestamps and transcript structure.
+3. Canonical JSON is hashed using SHA-256.
+4. The database checks for previously processed calls.
+5. The policy engine evaluates agent responses using regular expressions.
+6. SQLAlchemy persists call records and findings in SQLite.
 7. The API returns the processing status.
 
-The findings endpoint allows previously stored audit results to be retrieved.
+## 5. Invariants, Concurrency & Edge Conditions
 
-## 4. Invariants and Reliability
+The implementation enforces:
 
-The implementation enforces several important invariants:
+- Valid UUID call identifiers.
+- Call end time after call start time.
+- Transcript timestamps within the call interval.
+- Chronological transcript ordering.
+- Customer messages excluded from agent-policy evaluation.
+- Identical duplicate submissions do not create duplicate records.
+- Reusing a call ID with different content produces a conflict.
 
-- Call identifiers must be valid UUIDs.
-- Call end time must follow call start time.
-- Transcript timestamps must fall within the call interval.
-- Transcript turns must be chronologically ordered.
-- Customer messages must not be evaluated as agent responses.
-- Repeated submissions with identical payloads must not create duplicate records.
-- Reuse of a call identifier with different content must produce a conflict response.
+Calls and findings are persisted transactionally. Integrity-error handling addresses competing submissions using the same identifier.
 
-Database transactions are used to persist calls and their findings together. Integrity-error handling addresses competing submissions with the same identifier.
+The 18 automated tests cover policy detection, negated statements, customer-message exclusion, confidential-information patterns, duplicate ingestion and timestamp validation. Dedicated high-concurrency stress testing remains future work.
 
-## 5. Testing and Empirical Results
+## 6. Empirical Benchmarks & Performance Metrics
 
-The automated test suite currently contains 18 tests: 14 detector tests and 4 ingestion tests. The latest complete run passed all 18 tests in 2.83 seconds.
+The automated suite contains 18 tests: 14 detector tests and 4 ingestion tests. The latest local run passed all 18 in 11.47 seconds.
 
-Preliminary local benchmarks used 100 unique call submissions per configuration:
+Preliminary benchmarks used 100 unique submissions per configuration:
 
 | Workers | Throughput | Average latency |
 |---:|---:|---:|
@@ -67,35 +65,22 @@ Preliminary local benchmarks used 100 unique call submissions per configuration:
 | 5 | 22.05 requests/sec | 222.38 ms |
 | 10 | 27.80 requests/sec | 343.08 ms |
 
-All 300 benchmark requests returned HTTP 201 across the three runs.
+All 300 requests returned HTTP 201.
 
-These measurements are preliminary, based on a local Windows environment and SQLite. Each configuration was tested once. They do not establish production capacity for 100,000 daily calls. The increasing latency under concurrency indicates that further profiling and database evaluation are necessary.
+Environment: Windows, Python 3.9.7, SQLite. Hardware specifications were not recorded. Each configuration was tested once; these results are preliminary and do not establish production capacity for 100,000 daily calls.
 
-## 6. End-to-End Demonstration
+## 7. Trade-Off Analysis & Scalability Limits
 
-A sample call was submitted through the REST API.
+SQLite simplifies deployment and reproducibility but can constrain concurrent writes. At 10× workload, database write contention, request queuing and increasing latency are expected bottlenecks; these have not yet been experimentally measured.
 
-Observed results:
-- Initial ingestion: accepted
-- Policy finding: UNAUTHORIZED_PROMISE
-- Severity: HIGH
-- Findings retrieved: 1
-- Identical duplicate submission: already_processed
+A production design would evaluate PostgreSQL, queue-based ingestion, horizontally scaled audit workers, connection pooling and monitoring.
 
-This verified call ingestion, policy detection, finding retrieval, and idempotent duplicate handling.
-
-## 7. Scalability and Trade-offs
-
-SQLite provides a lightweight, reproducible prototype but may limit concurrent write performance. A production deployment should evaluate PostgreSQL, distributed ingestion, message queues and horizontally scalable workers.
-
-Regular expressions offer explainable, inexpensive detection but cannot reliably understand every contextual or semantic variation. The current rules therefore identify potential violations for review rather than claiming complete semantic verification.
+Regular expressions provide inexpensive, explainable detection but lack complete contextual understanding. More extensive adversarial datasets and semantic evaluation are needed to measure false positives and false negatives.
 
 ## 8. AI Assistance Audit Log
 
-AI assistance was used during implementation and debugging. One actual issue arose in the initial benchmark logic: repeated submissions reused a fixed call identifier. Because the API correctly implemented idempotency, subsequent submissions returned HTTP 200 instead of representing new ingestions. This produced misleading benchmark results.
+ChatGPT (OpenAI) was used for implementation guidance, code review, debugging and documentation.
 
-The issue was identified by examining the HTTP status distribution and corrected by generating a unique UUID for each request. Subsequent benchmark runs returned HTTP 201 for all 100 unique submissions per run. This illustrates why generated code and performance claims require independent verification.
+An actual benchmark-logic issue occurred when repeated submissions reused a fixed call ID. Correct idempotency handling caused subsequent requests to return HTTP 200 rather than represent new ingestions, producing misleading benchmark results. Inspection of the HTTP status distribution identified the issue. Generating a fresh UUID for each request corrected it, and subsequent runs returned HTTP 201 for all 100 unique submissions per configuration.
 
-## 9. Conclusion
-
-VoiceGuard provides a working foundation for auditable voice-agent safety verification, combining structured validation, policy detection, idempotent ingestion, persistent findings and automated tests. Its current limitations and preliminary performance measurements are documented to support further engineering and production-scale evaluation.
+All reported test and benchmark results were independently executed and checked locally.
