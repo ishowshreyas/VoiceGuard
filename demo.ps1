@@ -73,9 +73,18 @@ try {
 
     Write-Host "`nVoiceGuard demonstration completed."
 }
+
 finally {
+    $DemoCallPath = Join-Path $ProjectRoot "demo_call.json"
+
+    if (Test-Path $DemoCallPath) {
+        Remove-Item $DemoCallPath -Force
+        Write-Host "Generated demo file cleaned up."
+    }
+
     if ($null -ne $ServerProcess -and -not $ServerProcess.HasExited) {
         Stop-Process -Id $ServerProcess.Id
         Write-Host "Demo server stopped."
     }
 }
+
