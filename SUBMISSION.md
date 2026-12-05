@@ -46,7 +46,7 @@ Database transactions are used to persist calls and their findings together. Int
 
 ## 5. Testing and Empirical Results
 
-The automated test suite currently contains 18 tests: 14 detector tests and 4 ingestion tests. The latest complete run passed all 18 tests in 5.06 seconds.
+The automated test suite currently contains 18 tests: 14 detector tests and 4 ingestion tests. The latest complete run passed all 18 tests in 2.83 seconds.
 
 Preliminary local benchmarks used 100 unique call submissions per configuration:
 
