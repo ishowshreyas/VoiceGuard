@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 voiceguard.db
+demo_call.json
