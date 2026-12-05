@@ -67,7 +67,7 @@ Preliminary benchmarks used 100 unique submissions per configuration:
 
 All 300 requests returned HTTP 201.
 
-Environment: Windows, Python 3.9.7, SQLite. Hardware specifications were not recorded. Each configuration was tested once; these results are preliminary and do not establish production capacity for 100,000 daily calls.
+Environment: Environment: Windows, Python 3.9.7, AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx, 5.89 GB reported physical memory, and SQLite. Each configuration was tested once using 100 unique submissions. These preliminary local results do not establish production capacity for 100,000 daily calls.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
