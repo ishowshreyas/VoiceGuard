@@ -60,12 +60,14 @@ VoiceGuard/
 ├── tests/
 │   ├── test_detector.py
 │   └── test_ingestion.py
+├── sample_call.json
 ├── benchmark.py
 ├── BENCHMARK_RESULTS.md
 ├── detector_manual_demo.py
 ├── requirements.txt
 ├── Dockerfile
-└── README.md
+├── README.md
+└── SUBMISSION.md
 ```
 
 ## 5. Installation
@@ -85,35 +87,65 @@ pip install -r requirements.txt
 
 ## 6. Running VoiceGuard
 
-Start the API:
+Start the API from the project root:
 
 ```powershell
 uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
 
-Health endpoint:
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Health Check
 
 ```text
 GET http://127.0.0.1:8000/health
 ```
 
-Interactive API documentation:
+### Interactive API Documentation
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-Call ingestion endpoint:
+### Call Ingestion Endpoint
 
 ```text
 POST http://127.0.0.1:8000/v1/calls
 ```
 
-Retrieve findings:
+### Sample End-to-End Demonstration
 
-```text
-GET http://127.0.0.1:8000/v1/calls/{call_id}/findings
+VoiceGuard includes `sample_call.json`, a sample conversation containing an intentionally unsafe financial promise.
+
+Keep the API running in the first terminal.
+
+Open a second PowerShell terminal in the project root and execute:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/v1/calls" `
+  -Method Post `
+  -ContentType "application/json" `
+  -InFile "sample_call.json"
 ```
+
+The API should accept the call and return its ingestion status.
+
+Retrieve the audit findings using:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/v1/calls/550e8400-e29b-41d4-a716-446655440000/findings" `
+  -Method Get
+```
+
+The expected finding category is `UNAUTHORIZED_PROMISE`.
+
+The sample uses a fixed call ID. Repeating the same request is idempotent and should return the already-processed status rather than create another call.
 
 ## 7. Automated Testing
 
@@ -123,7 +155,7 @@ Run the complete test suite:
 python -m pytest -v
 ```
 
-Latest recorded result: 18 tests passed.
+Latest recorded result: 18 tests passed in 2.83 seconds.
 
 ## 8. Performance Evaluation
 
